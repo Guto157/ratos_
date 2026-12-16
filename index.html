@@ -46,7 +46,7 @@ const bank=[
 ["Português","Qual palavra está escrita corretamente?",["Excessão","Exceção","Escessão","Ecessão","Excesssão"],1],
 ["Português","Qual é o antônimo de abundante?",["Farto","Numeroso","Escasso","Imenso","Excessivo"],2],
 ["Português","Em 'Ela correu rapidamente', a palavra rapidamente é:",["Substantivo","Adjetivo","Verbo","Advérbio","Pronome"],3],
-["Português","Qual frase usa corretamente a crase?",["Vou à escola","Vou à pé","Entreguei à ele","Cheguei à casa de alguém sem artigo","Começou à chover"],0],
+["Português","Qual frase usa corretamente a crase?",["Vou à escola","Vou à pé","Entreguei à ele","Fui à cavalo ontem.","Começou à chover"],0],
 ["Português","Qual é o coletivo de peixes?",["Manada","Cardume","Alcateia","Enxame","Rebanho"],1],
 ["Português","Qual palavra é proparoxítona?",["Café","Também","Lâmpada","Papel","Azul"],2],
 ["Conhecimentos gerais","Qual é o maior planeta do Sistema Solar?",["Terra","Marte","Saturno","Júpiter","Netuno"],3],
@@ -191,7 +191,7 @@ const science=[
 ["Como se chama um animal que se alimenta principalmente de outros animais?","Carnívoro",["Herbívoro","Frugívoro","Granívoro","Nectarívoro"]],
 ["A qual classe de vertebrados pertencem os animais que possuem penas?","Aves",["Mamíferos","Répteis","Anfíbios","Peixes"]],
 ["Qual grupo de vertebrados inclui sapos e salamandras?","Anfíbios",["Répteis","Aves","Mamíferos","Peixes"]],
-["Qual é o maior animal conhecido atualmente?","Baleia-azul",["Elefante-africano","Girafa","Tubarão-branco","Hipopótamo"]],
+["Qual é o maior animal vivo conhecido atualmente?","Baleia-azul",["Elefante-africano","Girafa","Tubarão-branco","Hipopótamo"]],
 ["Qual é o maior animal terrestre vivo?","Elefante-africano",["Rinoceronte-branco","Girafa","Hipopótamo","Urso-polar"]],
 ["Qual estrutura da planta absorve água e sais minerais do solo?","Raiz",["Flor","Fruto","Semente","Pétala"]],
 ["Qual estrutura vegetal realiza a maior parte da fotossíntese?","Folha",["Raiz","Fruto","Semente","Casca"]],
@@ -229,7 +229,10 @@ const portuguese=[
 portuguese.forEach(([q,a,w],i)=>addFixedQuestion("Português",q,a,w,i+3000));
 
 
- // Remove automaticamente enunciados repetidos antes de iniciar o jogo.
+ // Ajusta a regência dos nomes de países nos enunciados de capitais.
+const countryArticles={"Brasil":"do Brasil","Argentina":"da Argentina","Chile":"do Chile","Uruguai":"do Uruguai","Paraguai":"do Paraguai","Peru":"do Peru","Colômbia":"da Colômbia","Equador":"do Equador","Venezuela":"da Venezuela","México":"do México","Estados Unidos":"dos Estados Unidos","Canadá":"do Canadá","Portugal":"de Portugal","Espanha":"da Espanha","França":"da França","Alemanha":"da Alemanha","Itália":"da Itália","Reino Unido":"do Reino Unido","Irlanda":"da Irlanda","Noruega":"da Noruega","Suécia":"da Suécia","Finlândia":"da Finlândia","Dinamarca":"da Dinamarca","Islândia":"da Islândia","Polônia":"da Polônia","Grécia":"da Grécia","Turquia":"da Turquia","Rússia":"da Rússia","Ucrânia":"da Ucrânia","China":"da China","Japão":"do Japão","Coreia do Sul":"da Coreia do Sul","Índia":"da Índia","Tailândia":"da Tailândia","Vietnã":"do Vietnã","Filipinas":"das Filipinas","Austrália":"da Austrália","Nova Zelândia":"da Nova Zelândia","Egito":"do Egito","Marrocos":"do Marrocos","Argélia":"da Argélia","Quênia":"do Quênia","Etiópia":"da Etiópia","Nigéria":"da Nigéria","Gana":"de Gana","Senegal":"do Senegal","Angola":"de Angola","Moçambique":"de Moçambique"};
+for(const q of bank){if(q[0]==="Conhecimentos gerais" && q[1].startsWith("Qual é a capital de ")){const country=q[1].slice("Qual é a capital de ".length).replace("?","");q[1]="Qual é a capital "+(countryArticles[country]||("de "+country))+"?";}}
+// Remove automaticamente enunciados repetidos antes de iniciar o jogo.
 const seenQuestionTexts=new Set();
 for(let i=bank.length-1;i>=0;i--){
   const normalized=bank[i][1].trim().toLocaleLowerCase("pt-BR");
