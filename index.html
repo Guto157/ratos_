@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d"><title>Rato ou Resposta</title>
+<style>
+:root{--bg:#10131d;--panel:#1a2030;--panel2:#222b40;--gold:#ffd166;--text:#f4f6fb;--muted:#9ba8bd;--green:#39d98a;--red:#ff647c;--line:#34415a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#29324a 0,#10131d 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}button{font:inherit;cursor:pointer}#app{width:min(100%,560px);padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:2px;color:var(--gold);font-weight:900}.sound{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 12px}.hero{text-align:center;padding:18px 8px 10px}.logo{font-size:56px;filter:drop-shadow(0 8px 12px #0008);animation:bob 2.4s infinite ease-in-out}.hero h1{font-size:clamp(30px,8vw,42px);margin:5px 0;color:var(--gold);line-height:1.05}.hero p{color:var(--muted);line-height:1.5;margin:10px auto;max-width:390px}.panel{background:linear-gradient(145deg,var(--panel),#171c29);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 30px #0003}.btn{width:100%;border:0;border-radius:14px;padding:15px 18px;font-weight:850;background:linear-gradient(135deg,#ffdc83,#f4ae35);color:#241a08;box-shadow:0 5px 0 #a66b17;margin-top:8px}.btn:active{transform:translateY(2px);box-shadow:0 3px 0 #a66b17}.btn.secondary{background:var(--panel2);color:var(--text);box-shadow:none;border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);border-radius:14px;padding:12px 8px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}.stat small{color:var(--muted);font-size:11px}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{background:var(--panel2);border:1px solid var(--line);padding:8px 11px;border-radius:99px;font-size:13px;color:var(--muted)}.pill strong{color:var(--gold)}.progress{height:7px;background:#30394d;border-radius:9px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f4ae35,#ffe39a);transition:width .3s}.question{font-size:21px;font-weight:800;line-height:1.35;margin:18px 0}.difficulty{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:900}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;padding:15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:700;display:flex;gap:12px;align-items:center;transition:.18s}.answer:disabled{cursor:default}.letter{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#35415a;color:#cbd5e6;flex:none}.answer.correct{border-color:var(--green);background:#17392f}.answer.wrong{border-color:var(--red);background:#40212b}.answer.reveal{border-color:var(--green)}.feedback{text-align:center;padding:12px;border-radius:13px;font-weight:800;margin-top:12px}.good{background:#17392f;color:#8cf0bd}.bad{background:#40212b;color:#ff9baa}.ratrow{display:flex;justify-content:center;gap:8px;min-height:30px;font-size:23px}.rat{display:inline-block;animation:scurry .5s ease both}.hidden{display:none!important}.center{text-align:center}.big{font-size:42px}.muted{color:var(--muted)}.record{display:grid;grid-template-columns:1fr 1fr;gap:8px}.record .stat{padding:10px}.footer{text-align:center;color:#68758b;font-size:11px;padding:8px}@keyframes bob{50%{transform:translateY(-7px) rotate(-4deg)}}@keyframes scurry{0%{transform:translateX(-20px) scale(.3);opacity:0}70%{transform:translateX(4px) scale(1.2)}100%{transform:none;opacity:1}}@keyframes pop{50%{transform:scale(1.04)}}.pop{animation:pop .35s}
+</style></head>
+<body><main id="app">
+<header class="top"><div class="brand">JOGO DE RACIOCÍNIO</div><button class="sound" id="soundBtn" aria-label="Ativar ou desativar som">🔊 Som ligado</button></header>
+<section id="home">
+<div class="hero"><div class="logo">🐭</div><h1>RATO OU<br>RESPOSTA?</h1><p>Responda certo e avance. Errou? Torça para não ter escolhido a casa de um rato!</p></div>
+<div class="panel"><div class="stats"><div class="stat"><b id="bestHome">0</b><small>RECORDE</small></div><div class="stat"><b id="gamesHome">0</b><small>PARTIDAS</small></div><div class="stat"><b id="winsHome">0%</b><small>ACERTOS</small></div></div>
+<p class="muted center">Escolha uma categoria para começar.</p><select id="category" class="answer" style="width:100%;margin-bottom:8px"><option value="Todas">Todas as categorias</option><option>Matemática</option><option>Raciocínio lógico</option><option>Português</option><option>Conhecimentos gerais</option><option>Ciências</option></select><button class="btn" id="start">COMEÇAR PARTIDA</button></div>
+<div class="panel"><b>Como funciona</b><p class="muted">Cada pergunta tem 5 alternativas: 1 correta e 4 erradas. Os ratos ficam somente nas alternativas erradas.</p><p class="muted">Você começa com 1 rato. Se acertar, avança e mantém os ratos. Se errar sem rato, continua no mesmo nível, mas aparece mais 1 rato na próxima pergunta. Se errar com rato, a partida acaba. Com 4 ratos, qualquer erro encerra o jogo.</p></div>
+<div class="panel"><b>Seu histórico</b><div class="record" style="margin-top:10px"><div class="stat"><b id="played">0</b><small>PARTIDAS</small></div><div class="stat"><b id="correctRate">0%</b><small>PRECISÃO</small></div><div class="stat"><b id="escapes">0</b><small>RATOS EVITADOS</small></div><div class="stat"><b id="bestLevel">0</b><small>MELHOR NÍVEL</small></div></div></div>
+</section>
+<section id="play" class="hidden">
+<div class="gamehead"><span class="pill">NÍVEL <strong id="level">1</strong></span><span class="pill">🐭 <strong id="ratCount">1</strong> rato(s)</span><span class="pill">⭐ <strong id="score">0</strong></span></div><div class="progress"><i id="bar"></i></div>
+<div class="panel"><div class="difficulty" id="difficulty">FÁCIL</div><div class="question" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="hidden"></div><div class="ratrow" id="rats"></div><button class="btn hidden" id="next">CONTINUAR</button></div>
+<button class="btn secondary" id="quit">ENCERRAR PARTIDA</button>
+</section>
+<section id="end" class="hidden"><div class="panel center"><div class="big" id="endIcon">🏁</div><h2 id="endTitle">Fim de jogo</h2><p id="endText" class="muted"></p><div class="stats"><div class="stat"><b id="endLevel">0</b><small>NÍVEL</small></div><div class="stat"><b id="endScore">0</b><small>PONTOS</small></div><div class="stat"><b id="endEscapes">0</b><small>RATOS EVITADOS</small></div></div><button class="btn" id="again">JOGAR NOVAMENTE</button><button class="btn secondary" id="homeBtn">VOLTAR AO INÍCIO</button></div></section>
+<div class="footer">RATO OU RESPOSTA • DESAFIE SEU RACIOCÍNIO</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const bank=[
+["Matemática","Quanto é 8 × 7?",["54","56","64","48","58"],1],
+["Matemática","Qual é a metade de 3/4?",["3/8","2/4","1/8","3/2","4/3"],0],
+["Matemática","Quanto é 15% de 200?",["20","25","30","35","40"],2],
+["Matemática","Qual número é primo?",["21","27","29","33","39"],2],
+["Matemática","Um produto de R$ 80 teve desconto de 25%. Qual o preço final?",["R$ 55","R$ 60","R$ 65","R$ 70","R$ 75"],1],
+["Matemática","Quanto é 144 dividido por 12?",["10","11","12","13","14"],2],
+["Matemática","Qual é a raiz quadrada de 169?",["11","12","13","14","15"],2],
+["Matemática","Se 3 cadernos custam R$ 27, quanto custam 5?",["R$ 35","R$ 40","R$ 45","R$ 50","R$ 55"],2],
+["Raciocínio lógico","Complete a sequência: 2, 4, 8, 16, ...",["18","24","30","32","34"],3],
+["Raciocínio lógico","Qual item não pertence ao grupo?",["Maçã","Banana","Cenoura","Uva","Pera"],2],
+["Raciocínio lógico","Ana é mais alta que Bia. Bia é mais alta que Cris. Quem é a mais baixa?",["Ana","Bia","Cris","Não é possível saber","As três"],2],
+["Raciocínio lógico","Complete: 1, 1, 2, 3, 5, 8, ...",["10","11","12","13","15"],3],
+["Raciocínio lógico","Um pai tem 4 filhos e cada filho tem uma irmã. Quantos filhos ele tem ao todo?",["4","5","8","9","10"],1],
+["Raciocínio lógico","Se ontem foi domingo, que dia será depois de amanhã?",["Terça","Quarta","Quinta","Sexta","Sábado"],1],
+["Raciocínio lógico","Qual palavra vem primeiro em ordem alfabética?",["Casa","Cavalo","Cachorro","Caderno","Café"],3],
+["Português","Qual é o plural de cidadão?",["Cidadões","Cidadãos","Cidadães","Cidadãoses","Cidadans"],1],
+["Português","Qual palavra está escrita corretamente?",["Excessão","Exceção","Escessão","Ecessão","Excesssão"],1],
+["Português","Qual é o antônimo de abundante?",["Farto","Numeroso","Escasso","Imenso","Excessivo"],2],
+["Português","Em 'Ela correu rapidamente', a palavra rapidamente é:",["Substantivo","Adjetivo","Verbo","Advérbio","Pronome"],3],
+["Português","Qual frase usa corretamente a crase?",["Vou à escola","Vou à pé","Entreguei à ele","Cheguei à casa de alguém sem artigo","Começou à chover"],0],
+["Português","Qual é o coletivo de peixes?",["Manada","Cardume","Alcateia","Enxame","Rebanho"],1],
+["Português","Qual palavra é proparoxítona?",["Café","Também","Lâmpada","Papel","Azul"],2],
+["Conhecimentos gerais","Qual é o maior planeta do Sistema Solar?",["Terra","Marte","Saturno","Júpiter","Netuno"],3],
+["Conhecimentos gerais","Em que continente fica o Egito?",["Europa","Ásia","África","Oceania","América"],2],
+["Conhecimentos gerais","Qual é a capital do Canadá?",["Toronto","Vancouver","Montreal","Ottawa","Quebec"],3],
+["Conhecimentos gerais","Quantos lados tem um hexágono?",["5","6","7","8","9"],1],
+["Conhecimentos gerais","Qual oceano banha a costa leste do Brasil?",["Pacífico","Índico","Ártico","Atlântico","Antártico"],3],
+["Conhecimentos gerais","Quem pintou a Mona Lisa?",["Van Gogh","Pablo Picasso","Leonardo da Vinci","Michelangelo","Claude Monet"],2],
+["Conhecimentos gerais","Qual é o símbolo químico do ouro?",["Ag","Au","Fe","O","Go"],1],
+["Ciências","Qual órgão bombeia o sangue pelo corpo?",["Pulmão","Fígado","Coração","Rim","Estômago"],2],
+["Ciências","Qual gás as plantas absorvem principalmente na fotossíntese?",["Oxigênio","Nitrogênio","Hidrogênio","Gás carbônico","Hélio"],3],
+["Ciências","Quantos ossos, em média, tem o corpo humano adulto?",["106","206","306","406","506"],1],
+["Ciências","A água ferve ao nível do mar, aproximadamente, a:",["50 °C","75 °C","90 °C","100 °C","120 °C"],3],
+["Ciências","Qual é o planeta conhecido como planeta vermelho?",["Vênus","Marte","Mercúrio","Urano","Saturno"],1],
+["Ciências","Qual parte da célula contém a maior parte do material genético?",["Membrana","Citoplasma","Núcleo","Ribossomo","Parede celular"],2],
+["Matemática","Quanto é 9²?",["18","72","81","90","99"],2],
+["Raciocínio lógico","Se 5 máquinas fazem 5 peças em 5 minutos, quanto tempo 100 máquinas levam para fazer 100 peças?",["5 minutos","20 minutos","50 minutos","100 minutos","500 minutos"],0],
+["Conhecimentos gerais","Qual é o menor país do mundo em área?",["Mônaco","Malta","Vaticano","San Marino","Liechtenstein"],2],
+["Ciências","Qual vitamina é produzida na pele com ajuda da luz solar?",["Vitamina A","Vitamina B12","Vitamina C","Vitamina D","Vitamina K"],3],
+["Português","Qual destas palavras é um substantivo próprio?",["cidade","Brasil","menino","livro","rio"],1]
+];
+let level=1,rats=1,score=0,escapes=0,deck=[],current=null,locked=false,sound=true,audio=null;
+let stats=JSON.parse(localStorage.getItem("ror_stats")||'{"games":0,"correct":0,"answered":0,"escapes":0,"best":0}');
+function save(){localStorage.setItem("ror_stats",JSON.stringify(stats));}
+function tone(freq,dur=.12,type="sine"){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function refresh(){ $("bestHome").textContent=stats.best;$("gamesHome").textContent=stats.games;$("winsHome").textContent=(stats.answered?Math.round(stats.correct/stats.answered*100):0)+"%";$("played").textContent=stats.games;$("correctRate").textContent=(stats.answered?Math.round(stats.correct/stats.answered*100):0)+"%";$("escapes").textContent=stats.escapes;$("bestLevel").textContent=stats.best;}
+function show(id){["home","play","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function start(){level=1;rats=1;score=0;escapes=0;locked=false;let cat=$("category").value;deck=bank.filter(q=>cat==="Todas"||q[0]===cat).sort(()=>Math.random()-.5);stats.games++;save();refresh();show("play");ask();}
+function ask(){if(!deck.length){deck=bank.slice().sort(()=>Math.random()-.5)}current=deck.pop();locked=false;$("level").textContent=level;$("ratCount").textContent=rats;$("score").textContent=score;$("bar").style.width=Math.min(100,(level-1)*5)+"%";let diff=level<=3?"FÁCIL":level<=7?"MÉDIO":level<=12?"DIFÍCIL":"EXPERT";$("difficulty").textContent=diff+" • "+current[0].toUpperCase();$("question").textContent=current[1];$("feedback").className="hidden";$("rats").textContent="";$("next").classList.add("hidden");let correct=current[3],opts=current[2].map((v,i)=>({v,ok:i===correct})).sort(()=>Math.random()-.5);let wrong=opts.map((o,i)=>!o.ok?i:-1).filter(i=>i>=0);let ratSlots=wrong.slice().sort(()=>Math.random()-.5).slice(0,rats);$("answers").innerHTML="";opts.forEach((o,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector("span:last-child").textContent=o.v;b.addEventListener("click",()=>choose(i,o.ok,ratSlots.includes(i),opts));$("answers").appendChild(b)});}
+function choose(i,ok,hasRat,opts){if(locked)return;locked=true;stats.answered++;let buttons=[...$("answers").children];buttons.forEach(b=>b.disabled=true);let fb=$("feedback");fb.classList.remove("hidden");if(ok){stats.correct++;level++;score+=rats*10+10;fb.className="feedback good";fb.textContent="Resposta certa! Você avançou de nível.";buttons[i].classList.add("correct");tone(660,.12);setTimeout(()=>tone(880,.16),100);$("next").classList.remove("hidden");}else{buttons[i].classList.add("wrong");if(hasRat){fb.className="feedback bad";fb.textContent="Você encontrou um rato! A partida acabou."; $("rats").innerHTML='<span class="rat">🐭</span>'.repeat(rats);tone(130,.35,"sawtooth");end(false);}else{escapes++;stats.escapes++;rats=Math.min(4,rats+1);fb.className="feedback good";fb.textContent="Você escapou do rato! Mas ele chamou reforços. Agora são "+rats+" ratos.";tone(420,.13);$("rats").innerHTML='<span class="rat">🐭</span>'.repeat(rats-1);$("next").classList.remove("hidden");}}stats.best=Math.max(stats.best,level-1);save();refresh();$("ratCount").textContent=rats;$("score").textContent=score;}
+function end(won){show("end");$("endIcon").textContent=won?"🏆":"🐭";$("endTitle").textContent=won?"Você venceu!":"Fim de partida";$("endText").textContent=won?"Você completou o desafio!":"Você chegou ao nível "+level+". Tente superar seu recorde."; $("endLevel").textContent=level-1;$("endScore").textContent=score;$("endEscapes").textContent=escapes;}
+$("start").onclick=start;$("next").onclick=()=>{if(locked){ask()}};$("again").onclick=start;$("homeBtn").onclick=()=>{show("home");refresh()};$("quit").onclick=()=>end(false);$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 Som ligado":"🔇 Som desligado";if(sound)tone(550)};refresh();
+</script></body></html>
