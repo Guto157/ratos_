@@ -126,42 +126,106 @@ for(let i=0;i<125;i++){
   const first=2+(i%9), factor=2+(i%4), seq=[first,first*factor,first*factor**2,first*factor**3];
   addGeneratedQuestion("Raciocínio lógico",`Qual número completa a sequência: ${seq.join(", ")}, …?`,first*factor**4,Math.max(2,first*factor));
 }
-// Conhecimentos gerais: capitais de países. A mesma base alimenta formas de pergunta distintas.
+// Banco revisado: uma formulação por conteúdo, sem perguntas duplicadas.
+function addFixedQuestion(category, question, answer, wrong, salt){
+  const correct=String(answer), distractors=[...new Set(wrong.map(String).filter(v=>v!==correct))];
+  if(distractors.length!==4) throw new Error("Questão inválida: "+question);
+  const index=(salt*7+bank.length*3)%5, options=distractors.slice();
+  options.splice(index,0,correct);
+  bank.push([category,question,options,index]);
+}
+// Conhecimentos gerais: capitais nacionais; casos com capital disputada/dupla foram excluídos.
 const capitals=[
-["Brasil","Brasília"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Uruguai","Montevidéu"],["Paraguai","Assunção"],["Peru","Lima"],["Colômbia","Bogotá"],["Equador","Quito"],["Venezuela","Caracas"],["Bolívia","Sucre"],["México","Cidade do México"],["Estados Unidos","Washington, D.C."],["Canadá","Ottawa"],["Portugal","Lisboa"],["Espanha","Madri"],["França","Paris"],["Alemanha","Berlim"],["Itália","Roma"],["Reino Unido","Londres"],["Irlanda","Dublin"],["Noruega","Oslo"],["Suécia","Estocolmo"],["Finlândia","Helsinque"],["Dinamarca","Copenhague"],["Islândia","Reiquiavique"],["Polônia","Varsóvia"],["Grécia","Atenas"],["Turquia","Ancara"],["Rússia","Moscou"],["Ucrânia","Kiev"],["China","Pequim"],["Japão","Tóquio"],["Coreia do Sul","Seul"],["Índia","Nova Délhi"],["Tailândia","Bangkok"],["Vietnã","Hanói"],["Indonésia","Jacarta"],["Filipinas","Manila"],["Austrália","Camberra"],["Nova Zelândia","Wellington"],["Egito","Cairo"],["Marrocos","Rabat"],["Argélia","Argel"],["Quênia","Nairóbi"],["Etiópia","Adis Abeba"],["Nigéria","Abuja"],["Gana","Acra"],["Senegal","Dacar"],["Angola","Luanda"],["Moçambique","Maputo"]
+["Brasil","Brasília"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Uruguai","Montevidéu"],["Paraguai","Assunção"],["Peru","Lima"],["Colômbia","Bogotá"],["Equador","Quito"],["Venezuela","Caracas"],["México","Cidade do México"],["Estados Unidos","Washington, D.C."],["Canadá","Ottawa"],["Portugal","Lisboa"],["Espanha","Madri"],["França","Paris"],["Alemanha","Berlim"],["Itália","Roma"],["Reino Unido","Londres"],["Irlanda","Dublin"],["Noruega","Oslo"],["Suécia","Estocolmo"],["Finlândia","Helsinque"],["Dinamarca","Copenhague"],["Islândia","Reiquiavique"],["Polônia","Varsóvia"],["Grécia","Atenas"],["Turquia","Ancara"],["Rússia","Moscou"],["Ucrânia","Kyiv"],["China","Pequim"],["Japão","Tóquio"],["Coreia do Sul","Seul"],["Índia","Nova Délhi"],["Tailândia","Bangkok"],["Vietnã","Hanói"],["Indonésia","Jacarta"],["Filipinas","Manila"],["Austrália","Camberra"],["Nova Zelândia","Wellington"],["Egito","Cairo"],["Marrocos","Rabat"],["Argélia","Argel"],["Quênia","Nairóbi"],["Etiópia","Adis Abeba"],["Nigéria","Abuja"],["Gana","Acra"],["Senegal","Dacar"],["Angola","Luanda"],["Moçambique","Maputo"]
 ];
-const capitalPool=capitals.map(x=>x[1]), countryPool=capitals.map(x=>x[0]);
+const capitalPool=capitals.map(x=>x[1]);
 capitals.forEach(([country,capital],i)=>{
-  addChoiceQuestion("Conhecimentos gerais",`Qual é a capital de ${country}?`,capital,capitalPool,i+1);
-  addChoiceQuestion("Conhecimentos gerais",`${capital} é a capital de qual país?`,country,countryPool,i+151);
-  addChoiceQuestion("Conhecimentos gerais",`Em qual país fica a cidade de ${capital}?`,country,countryPool,i+301);
-  addChoiceQuestion("Conhecimentos gerais",`Escolha a capital correta de ${country}.`,capital,capitalPool,i+451);
-  addChoiceQuestion("Conhecimentos gerais",`Qual país tem ${capital} como capital?`,country,countryPool,i+601);
+  const wrong=capitalPool.filter(v=>v!==capital).slice((i*7)% (capitalPool.length-1)).concat(capitalPool).filter(v=>v!==capital).slice(0,4);
+  addFixedQuestion("Conhecimentos gerais",`Qual é a capital de ${country}?`,capital,wrong,i+1);
 });
-// Ciências: conceitos de biologia, física, química e astronomia em perguntas variadas.
+// Ciências: conceitos objetivos. Itens com mais de uma resposta possível foram retirados.
 const science=[
-["Qual planeta é conhecido como planeta vermelho?","Marte"],["Qual é o maior planeta do Sistema Solar?","Júpiter"],["Qual planeta é o mais próximo do Sol?","Mercúrio"],["Qual planeta possui anéis muito destacados?","Saturno"],["Qual estrela está no centro do Sistema Solar?","Sol"],["Qual é o satélite natural da Terra?","Lua"],["Qual gás é essencial para a respiração humana?","Oxigênio"],["Qual gás é absorvido pelas plantas na fotossíntese?","Gás carbônico"],["Qual órgão bombeia o sangue?","Coração"],["Qual órgão é responsável por filtrar o sangue e produzir urina?","Rins"],["Qual órgão controla grande parte das funções do corpo?","Cérebro"],["Qual estrutura protege o cérebro?","Crânio"],["Qual é o maior órgão do corpo humano?","Pele"],["Qual parte do corpo realiza as trocas gasosas?","Pulmões"],["Qual substância dá cor vermelha ao sangue?","Hemoglobina"],["Qual vitamina é produzida na pele com auxílio da luz solar?","Vitamina D"],["Qual mineral é importante para a formação dos ossos?","Cálcio"],["Qual é a unidade básica dos seres vivos?","Célula"],["Qual estrutura celular contém a maior parte do DNA?","Núcleo"],["Qual molécula carrega a informação genética?","DNA"],["Como se chama o processo pelo qual plantas produzem alimento usando luz?","Fotossíntese"],["Como se chama a passagem do estado líquido para o gasoso?","Vaporização"],["Como se chama a passagem do estado gasoso para o líquido?","Condensação"],["A que temperatura a água pura ferve ao nível do mar?","100 °C"],["A que temperatura a água pura congela?","0 °C"],["Qual é a fórmula química da água?","H2O"],["Qual é o símbolo químico do ouro?","Au"],["Qual é o símbolo químico da prata?","Ag"],["Qual é o símbolo químico do ferro?","Fe"],["Qual é o gás mais abundante na atmosfera terrestre?","Nitrogênio"],["Que força nos mantém na superfície da Terra?","Gravidade"],["Qual é a unidade de medida da força no SI?","Newton"],["Qual instrumento mede a temperatura?","Termômetro"],["Qual instrumento mede a pressão atmosférica?","Barômetro"],["Qual é a velocidade aproximada da luz no vácuo?","300 mil km/s"],["Que tipo de energia está associada ao movimento?","Energia cinética"],["Qual é o nome do processo de divisão celular que gera duas células semelhantes?","Mitose"],["Como se chama o estudo dos seres vivos?","Biologia"],["Como se chama o estudo da matéria e suas transformações?","Química"],["Qual cientista formulou a teoria da relatividade?","Albert Einstein"],["Qual cientista é associado à lei da gravitação universal?","Isaac Newton"],["Que animal é um mamífero que põe ovos?","Ornitorrinco"],["Como se chama um animal que se alimenta principalmente de plantas?","Herbívoro"],["Como se chama um animal que se alimenta de outros animais?","Carnívoro"],["Qual grupo de animais possui penas?","Aves"],["Qual grupo de animais geralmente apresenta pele úmida e metamorfose?","Anfíbios"],["Qual é o maior mamífero do mundo?","Baleia-azul"],["Qual é o maior animal terrestre atual?","Elefante-africano"],["Que parte da planta absorve água e sais minerais?","Raiz"],["Que estrutura da planta geralmente realiza a fotossíntese?","Folha"],["Qual é o nome do pigmento verde das plantas?","Clorofila"]
+["Qual planeta é conhecido como planeta vermelho?","Marte",["Vênus","Mercúrio","Júpiter","Netuno"]],
+["Qual é o maior planeta do Sistema Solar?","Júpiter",["Terra","Marte","Vênus","Mercúrio"]],
+["Qual planeta é o mais próximo do Sol?","Mercúrio",["Vênus","Terra","Marte","Saturno"]],
+["Qual estrela está no centro do Sistema Solar?","Sol",["Sírius","Lua","Polaris","Betelgeuse"]],
+["Qual é o satélite natural da Terra?","Lua",["Fobos","Europa","Titã","Io"]],
+["Qual gás é necessário à respiração celular humana?","Oxigênio",["Hélio","Neônio","Argônio","Hidrogênio"]],
+["Qual gás é absorvido pelas plantas durante a fotossíntese?","Gás carbônico",["Oxigênio","Hélio","Neônio","Hidrogênio"]],
+["Qual órgão bombeia o sangue pelo corpo humano?","Coração",["Pulmão","Fígado","Estômago","Pâncreas"]],
+["Quais órgãos filtram o sangue e produzem urina?","Rins",["Pulmões","Olhos","Ouvidos","Intestinos"]],
+["Qual órgão coordena grande parte das funções do sistema nervoso?","Cérebro",["Coração","Estômago","Baço","Pâncreas"]],
+["Qual estrutura óssea protege o cérebro?","Crânio",["Costela","Fêmur","Pelve","Esterno"]],
+["Qual é o maior órgão do corpo humano?","Pele",["Coração","Fígado","Pulmão","Rim"]],
+["Em qual órgão ocorre a maior parte das trocas gasosas da respiração?","Pulmões",["Estômago","Fígado","Rins","Pâncreas"]],
+["Qual proteína das hemácias transporta oxigênio e contribui para a cor vermelha do sangue?","Hemoglobina",["Insulina","Queratina","Colágeno","Melanina"]],
+["Qual vitamina pode ser sintetizada na pele com exposição à luz UVB?","Vitamina D",["Vitamina C","Vitamina B12","Vitamina K","Vitamina B1"]],
+["Qual mineral é componente importante dos ossos e dentes?","Cálcio",["Sódio","Cloro","Iodo","Flúor"]],
+["Qual é a unidade estrutural e funcional básica dos seres vivos?","Célula",["Tecido","Órgão","Sistema","Organismo"]],
+["Em células eucarióticas, qual estrutura abriga a maior parte do DNA?","Núcleo",["Ribossomo","Membrana plasmática","Complexo de Golgi","Lisossomo"]],
+["Qual molécula armazena a informação genética dos seres vivos?","DNA",["Glicose","Amido","Água","Oxigênio"]],
+["Como se chama o processo pelo qual plantas produzem matéria orgânica usando energia luminosa?","Fotossíntese",["Fermentação","Digestão","Respiração pulmonar","Evaporação"]],
+["Como se chama a mudança do estado líquido para o gasoso?","Vaporização",["Condensação","Solidificação","Fusão","Sublimação"]],
+["Como se chama a mudança do estado gasoso para o líquido?","Condensação",["Fusão","Solidificação","Vaporização","Sublimação"]],
+["Ao nível do mar, a água pura entra em ebulição aproximadamente a qual temperatura?","100 °C",["0 °C","25 °C","50 °C","150 °C"]],
+["Sob pressão de 1 atmosfera, a água pura congela aproximadamente a qual temperatura?","0 °C",["-50 °C","10 °C","50 °C","100 °C"]],
+["Qual é a fórmula química da água?","H2O",["CO2","O2","NaCl","H2O2"]],
+["Qual é o símbolo químico do ouro?","Au",["Ag","Fe","O","Gd"]],
+["Qual é o símbolo químico da prata?","Ag",["Au","Fe","Pt","Pb"]],
+["Qual é o símbolo químico do ferro?","Fe",["Ir","Ag","Au","He"]],
+["Qual gás corresponde à maior parte da atmosfera terrestre seca?","Nitrogênio",["Oxigênio","Gás carbônico","Hidrogênio","Hélio"]],
+["Qual força atrai corpos com massa uns em direção aos outros?","Gravidade",["Atrito","Elasticidade","Magnetismo","Flutuação"]],
+["Qual é a unidade de força no Sistema Internacional?","Newton",["Joule","Watt","Pascal","Volt"]],
+["Qual instrumento é usado para medir temperatura?","Termômetro",["Barômetro","Higrômetro","Anemômetro","Balança"]],
+["Qual instrumento mede a pressão atmosférica?","Barômetro",["Termômetro","Cronômetro","Amperímetro","Dinamômetro"]],
+["Qual é a velocidade aproximada da luz no vácuo?","300 mil km/s",["300 km/s","3 mil km/s","30 mil km/s","3 milhões km/s"]],
+["Qual forma de energia está associada ao movimento de um corpo?","Energia cinética",["Energia potencial gravitacional","Energia química","Energia nuclear","Energia elétrica"]],
+["Qual processo de divisão celular normalmente produz duas células-filhas geneticamente semelhantes?","Mitose",["Meiose","Fecundação","Mutação","Transcrição"]],
+["Qual ciência estuda os seres vivos?","Biologia",["Geologia","Astronomia","Meteorologia","Sociologia"]],
+["Qual ciência estuda a composição, propriedades e transformações da matéria?","Química",["Biologia","Geografia","Astronomia","Ecologia"]],
+["Quem formulou a teoria da relatividade?","Albert Einstein",["Isaac Newton","Charles Darwin","Galileu Galilei","Louis Pasteur"]],
+["Quem formulou a lei da gravitação universal?","Isaac Newton",["Albert Einstein","Charles Darwin","Nicolau Copérnico","Gregor Mendel"]],
+["Qual destes animais é um mamífero que põe ovos?","Ornitorrinco",["Cavalo","Golfinho","Morcego","Leão"]],
+["Como se chama um animal que se alimenta principalmente de plantas?","Herbívoro",["Carnívoro","Onívoro","Insetívoro","Detritívoro"]],
+["Como se chama um animal que se alimenta principalmente de outros animais?","Carnívoro",["Herbívoro","Frugívoro","Granívoro","Nectarívoro"]],
+["A qual classe de vertebrados pertencem os animais que possuem penas?","Aves",["Mamíferos","Répteis","Anfíbios","Peixes"]],
+["Qual grupo de vertebrados inclui sapos e salamandras?","Anfíbios",["Répteis","Aves","Mamíferos","Peixes"]],
+["Qual é o maior animal conhecido atualmente?","Baleia-azul",["Elefante-africano","Girafa","Tubarão-branco","Hipopótamo"]],
+["Qual é o maior animal terrestre vivo?","Elefante-africano",["Rinoceronte-branco","Girafa","Hipopótamo","Urso-polar"]],
+["Qual estrutura da planta absorve água e sais minerais do solo?","Raiz",["Flor","Fruto","Semente","Pétala"]],
+["Qual estrutura vegetal realiza a maior parte da fotossíntese?","Folha",["Raiz","Fruto","Semente","Casca"]],
+["Qual pigmento verde participa da captação de luz na fotossíntese?","Clorofila",["Hemoglobina","Melanina","Queratina","Insulina"]]
 ];
-const sciencePool=science.map(x=>x[1]);
-science.forEach(([q,a],i)=>{
-  addChoiceQuestion("Ciências",q,a,sciencePool,i+801);
-  addChoiceQuestion("Ciências",`Sobre ciências: ${q}`,a,sciencePool,i+901);
-  addChoiceQuestion("Ciências",`Escolha a resposta correta. ${q}`,a,sciencePool,i+1001);
-  addChoiceQuestion("Ciências",`Qual alternativa responde corretamente: ${q}`,a,sciencePool,i+1101);
-  addChoiceQuestion("Ciências",`Teste seus conhecimentos. ${q}`,a,sciencePool,i+1201);
-});
-// Português: ortografia e vocabulário com pares de sinônimos/antônimos cuidadosamente definidos.
-const vocab=[
-["alegre","feliz"],["rápido","veloz"],[" bonito","belo"],["calmo","tranquilo"],["corajoso","valente"],["começar","iniciar"],["terminar","finalizar"],["longe","distante"],["difícil","complicado"],["simples","fácil"],["escuro","sombrio"],[" generoso","altruísta"],["esperto","astuto"],["cansado","疲惫"],["bravo","irritado"],["enorme","gigantesco"],["pequeno","miúdo"],[" antigo","velho"],[" moradia","habitação"],["residir","morar"],[" belo","bonito"],["auxílio","ajuda"],["adversário","oponente"],["calamidade","desastre"],["compreender","entender"],["desejar","querer"],["examinar","analisar"],["famoso","célebre"],["gentil","educado"],["honesto","íntegro"],["iniciar","começar"],["juntar","unir"],["lamentar"," lastimar"],["medo","temor"],["necessário","essencial"],["observar","ver"],["pergunta","questão"],["resposta","solução"],["saboroso","delicioso"],["triste"," abatido"],["útil"," proveitoso"],["vazio"," vazio"],["zeloso"," cuidadoso"],["abundante","farto"],["escasso","raro"],["expandir","ampliar"],["reduzir","diminuir"],["permitir","autorizar"],["proibir","vetar"],["incluir"," inserir"]
-].map(x=>x.map(s=>s.trim())).filter(x=>!/[疲]/.test(x[0]+x[1]) && !x.some(s=>s.includes(" " )&&s.startsWith(" ")));
-const synonymPool=vocab.map(x=>x[1]);
-vocab.forEach(([word,syn],i)=>{
-  addChoiceQuestion("Português",`Qual palavra tem sentido semelhante a "${word}"?`,syn,synonymPool,i+1301);
-  addChoiceQuestion("Português",`Escolha um sinônimo de "${word}".`,syn,synonymPool,i+1401);
-  addChoiceQuestion("Português",`A palavra "${word}" pode ser substituída, sem mudar o sentido, por:`,syn,synonymPool,i+1501);
-  addChoiceQuestion("Português",`Qual alternativa expressa ideia parecida com "${word}"?`,syn,synonymPool,i+1601);
-  addChoiceQuestion("Português",`Em um texto, qual é um sinônimo adequado para "${word}"?`,syn,synonymPool,i+1701);
-});
+science.forEach(([q,a,w],i)=>addFixedQuestion("Ciências",q,a,w,i+2000));
+// Português: questões de norma-padrão e vocabulário com alternativas específicas e inequívocas.
+const portuguese=[
+["Qual é o plural de cidadão?","cidadãos",["cidadões","cidadães","cidadãoses"]],
+["Qual forma está grafada corretamente?","exceção",["excessão","escessão","ecessão"]],
+["Qual é o antônimo de abundante?","escasso",["farto","numeroso","excessivo"]],
+["Na frase 'Ela correu rapidamente', a palavra 'rapidamente' é um:","advérbio",["substantivo","adjetivo","pronome"]],
+["Qual frase emprega corretamente a crase?","Vou à escola.",["Vou à pé.","Entreguei à ele.","Começou à chover."]],
+["Qual é o coletivo usual de peixes?","cardume",["alcateia","enxame","manada"]],
+["Qual palavra é proparoxítona?","lâmpada",["café","papel","azul"]],
+["Qual destas palavras é um substantivo próprio?","Brasil",["cidade","menino","livro"]],
+["Qual é o feminino de 'ator'?","atriz",["atora","atorina","atrizza"]],
+["Qual é o plural de ' papel'?","papéis",["papeis","papeles","papéus"]],
+["Qual palavra é acentuada por ser oxítona terminada em 'a', 'e' ou 'o', seguidas ou não de 's'?","café",["mesa","casa","livro"]],
+["Qual é o antônimo de 'entrar'?","sair",["chegar","acessar","ingressar"]],
+["Qual é um sinônimo adequado de 'iniciar'?","começar",["encerrar","interromper","terminar"]],
+["Qual é o aumentativo mais comum de 'casa'?"," casarão",["casinha","casebre","casita"]],
+["Qual é o diminutivo de 'flor'?","florzinha",["florona","floral","floresta"]],
+["Na frase 'Os alunos estudaram', qual palavra é o verbo?","estudaram",["alunos","os","frase"]],
+["Na frase 'A menina inteligente leu', qual palavra caracteriza o substantivo 'menina'?","inteligente",["menina","leu","a"]],
+["Qual é o sujeito da frase 'O cachorro latiu'?","O cachorro",["latiu","cachorro latiu","sujeito oculto"]],
+["Qual é o predicado da frase 'O cachorro latiu'?","latiu",["O cachorro","cachorro","O"]],
+["Qual sinal deve encerrar uma pergunta direta?","ponto de interrogação",["ponto final","vírgula","ponto e vírgula"]],
+["Qual palavra está escrita corretamente?","privilégio",["previlégio","privilegioo","priviléjio"]],
+["Qual palavra está escrita corretamente?","empecilho",["impecilho","empecílio","enpecilho"]],
+["Qual palavra está escrita corretamente?","beneficente",["beneficiente","beneficiente","benificente"]],
+["Qual é o plural de 'animal'?","animais",["animals","animalis","animales"]],
+["Qual é o plural de 'mão'?","mãos",["mões","mães","mãoses"]]
+];
+portuguese.forEach(([q,a,w],i)=>addFixedQuestion("Português",q,a,w,i+3000));
 
 let level=1,rats=1,score=0,escapes=0,deck=[],current=null,locked=false,sound=true,audio=null;
 let stats=JSON.parse(localStorage.getItem("ror_stats")||'{"games":0,"correct":0,"answered":0,"escapes":0,"best":0}');
