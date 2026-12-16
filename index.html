@@ -102,6 +102,67 @@ for(let i=0;i<300;i++){
   const divisor=2+(i%25), quotient=17+i;
   addGeneratedQuestion("Matemática",`Quanto é ${divisor*quotient} ÷ ${divisor}?`,quotient,Math.max(2,Math.floor(quotient/5)));
 }
+
+// Expansão das demais categorias: perguntas com gabaritos determinísticos.
+function addChoiceQuestion(category, question, answer, pool, salt){
+  const correct=String(answer), candidates=[...new Set(pool.map(String).filter(v=>v!==correct))];
+  if(candidates.length<4) return;
+  const start=(salt*13)%candidates.length, wrong=[];
+  for(let n=0;n<candidates.length && wrong.length<4;n++){
+    const v=candidates[(start+n)%candidates.length];
+    if(v!==correct && !wrong.includes(v)) wrong.push(v);
+  }
+  if(wrong.length!==4) return;
+  const index=(salt*7+bank.length*3)%5, options=wrong.slice();
+  options.splice(index,0,correct);
+  bank.push([category,question,options,index]);
+}
+// Raciocínio lógico: sequências aritméticas e de multiplicação, com resultados calculados.
+for(let i=0;i<125;i++){
+  const first=3+i*2, step=2+(i%17), seq=[first,first+step,first+2*step,first+3*step];
+  addGeneratedQuestion("Raciocínio lógico",`Observe a sequência ${seq.join(", ")}, … Qual é o próximo número?`,first+4*step,Math.max(2,step));
+}
+for(let i=0;i<125;i++){
+  const first=2+(i%9), factor=2+(i%4), seq=[first,first*factor,first*factor**2,first*factor**3];
+  addGeneratedQuestion("Raciocínio lógico",`Qual número completa a sequência: ${seq.join(", ")}, …?`,first*factor**4,Math.max(2,first*factor));
+}
+// Conhecimentos gerais: capitais de países. A mesma base alimenta formas de pergunta distintas.
+const capitals=[
+["Brasil","Brasília"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Uruguai","Montevidéu"],["Paraguai","Assunção"],["Peru","Lima"],["Colômbia","Bogotá"],["Equador","Quito"],["Venezuela","Caracas"],["Bolívia","Sucre"],["México","Cidade do México"],["Estados Unidos","Washington, D.C."],["Canadá","Ottawa"],["Portugal","Lisboa"],["Espanha","Madri"],["França","Paris"],["Alemanha","Berlim"],["Itália","Roma"],["Reino Unido","Londres"],["Irlanda","Dublin"],["Noruega","Oslo"],["Suécia","Estocolmo"],["Finlândia","Helsinque"],["Dinamarca","Copenhague"],["Islândia","Reiquiavique"],["Polônia","Varsóvia"],["Grécia","Atenas"],["Turquia","Ancara"],["Rússia","Moscou"],["Ucrânia","Kiev"],["China","Pequim"],["Japão","Tóquio"],["Coreia do Sul","Seul"],["Índia","Nova Délhi"],["Tailândia","Bangkok"],["Vietnã","Hanói"],["Indonésia","Jacarta"],["Filipinas","Manila"],["Austrália","Camberra"],["Nova Zelândia","Wellington"],["Egito","Cairo"],["Marrocos","Rabat"],["Argélia","Argel"],["Quênia","Nairóbi"],["Etiópia","Adis Abeba"],["Nigéria","Abuja"],["Gana","Acra"],["Senegal","Dacar"],["Angola","Luanda"],["Moçambique","Maputo"]
+];
+const capitalPool=capitals.map(x=>x[1]), countryPool=capitals.map(x=>x[0]);
+capitals.forEach(([country,capital],i)=>{
+  addChoiceQuestion("Conhecimentos gerais",`Qual é a capital de ${country}?`,capital,capitalPool,i+1);
+  addChoiceQuestion("Conhecimentos gerais",`${capital} é a capital de qual país?`,country,countryPool,i+151);
+  addChoiceQuestion("Conhecimentos gerais",`Em qual país fica a cidade de ${capital}?`,country,countryPool,i+301);
+  addChoiceQuestion("Conhecimentos gerais",`Escolha a capital correta de ${country}.`,capital,capitalPool,i+451);
+  addChoiceQuestion("Conhecimentos gerais",`Qual país tem ${capital} como capital?`,country,countryPool,i+601);
+});
+// Ciências: conceitos de biologia, física, química e astronomia em perguntas variadas.
+const science=[
+["Qual planeta é conhecido como planeta vermelho?","Marte"],["Qual é o maior planeta do Sistema Solar?","Júpiter"],["Qual planeta é o mais próximo do Sol?","Mercúrio"],["Qual planeta possui anéis muito destacados?","Saturno"],["Qual estrela está no centro do Sistema Solar?","Sol"],["Qual é o satélite natural da Terra?","Lua"],["Qual gás é essencial para a respiração humana?","Oxigênio"],["Qual gás é absorvido pelas plantas na fotossíntese?","Gás carbônico"],["Qual órgão bombeia o sangue?","Coração"],["Qual órgão é responsável por filtrar o sangue e produzir urina?","Rins"],["Qual órgão controla grande parte das funções do corpo?","Cérebro"],["Qual estrutura protege o cérebro?","Crânio"],["Qual é o maior órgão do corpo humano?","Pele"],["Qual parte do corpo realiza as trocas gasosas?","Pulmões"],["Qual substância dá cor vermelha ao sangue?","Hemoglobina"],["Qual vitamina é produzida na pele com auxílio da luz solar?","Vitamina D"],["Qual mineral é importante para a formação dos ossos?","Cálcio"],["Qual é a unidade básica dos seres vivos?","Célula"],["Qual estrutura celular contém a maior parte do DNA?","Núcleo"],["Qual molécula carrega a informação genética?","DNA"],["Como se chama o processo pelo qual plantas produzem alimento usando luz?","Fotossíntese"],["Como se chama a passagem do estado líquido para o gasoso?","Vaporização"],["Como se chama a passagem do estado gasoso para o líquido?","Condensação"],["A que temperatura a água pura ferve ao nível do mar?","100 °C"],["A que temperatura a água pura congela?","0 °C"],["Qual é a fórmula química da água?","H2O"],["Qual é o símbolo químico do ouro?","Au"],["Qual é o símbolo químico da prata?","Ag"],["Qual é o símbolo químico do ferro?","Fe"],["Qual é o gás mais abundante na atmosfera terrestre?","Nitrogênio"],["Que força nos mantém na superfície da Terra?","Gravidade"],["Qual é a unidade de medida da força no SI?","Newton"],["Qual instrumento mede a temperatura?","Termômetro"],["Qual instrumento mede a pressão atmosférica?","Barômetro"],["Qual é a velocidade aproximada da luz no vácuo?","300 mil km/s"],["Que tipo de energia está associada ao movimento?","Energia cinética"],["Qual é o nome do processo de divisão celular que gera duas células semelhantes?","Mitose"],["Como se chama o estudo dos seres vivos?","Biologia"],["Como se chama o estudo da matéria e suas transformações?","Química"],["Qual cientista formulou a teoria da relatividade?","Albert Einstein"],["Qual cientista é associado à lei da gravitação universal?","Isaac Newton"],["Que animal é um mamífero que põe ovos?","Ornitorrinco"],["Como se chama um animal que se alimenta principalmente de plantas?","Herbívoro"],["Como se chama um animal que se alimenta de outros animais?","Carnívoro"],["Qual grupo de animais possui penas?","Aves"],["Qual grupo de animais geralmente apresenta pele úmida e metamorfose?","Anfíbios"],["Qual é o maior mamífero do mundo?","Baleia-azul"],["Qual é o maior animal terrestre atual?","Elefante-africano"],["Que parte da planta absorve água e sais minerais?","Raiz"],["Que estrutura da planta geralmente realiza a fotossíntese?","Folha"],["Qual é o nome do pigmento verde das plantas?","Clorofila"]
+];
+const sciencePool=science.map(x=>x[1]);
+science.forEach(([q,a],i)=>{
+  addChoiceQuestion("Ciências",q,a,sciencePool,i+801);
+  addChoiceQuestion("Ciências",`Sobre ciências: ${q}`,a,sciencePool,i+901);
+  addChoiceQuestion("Ciências",`Escolha a resposta correta. ${q}`,a,sciencePool,i+1001);
+  addChoiceQuestion("Ciências",`Qual alternativa responde corretamente: ${q}`,a,sciencePool,i+1101);
+  addChoiceQuestion("Ciências",`Teste seus conhecimentos. ${q}`,a,sciencePool,i+1201);
+});
+// Português: ortografia e vocabulário com pares de sinônimos/antônimos cuidadosamente definidos.
+const vocab=[
+["alegre","feliz"],["rápido","veloz"],[" bonito","belo"],["calmo","tranquilo"],["corajoso","valente"],["começar","iniciar"],["terminar","finalizar"],["longe","distante"],["difícil","complicado"],["simples","fácil"],["escuro","sombrio"],[" generoso","altruísta"],["esperto","astuto"],["cansado","疲惫"],["bravo","irritado"],["enorme","gigantesco"],["pequeno","miúdo"],[" antigo","velho"],[" moradia","habitação"],["residir","morar"],[" belo","bonito"],["auxílio","ajuda"],["adversário","oponente"],["calamidade","desastre"],["compreender","entender"],["desejar","querer"],["examinar","analisar"],["famoso","célebre"],["gentil","educado"],["honesto","íntegro"],["iniciar","começar"],["juntar","unir"],["lamentar"," lastimar"],["medo","temor"],["necessário","essencial"],["observar","ver"],["pergunta","questão"],["resposta","solução"],["saboroso","delicioso"],["triste"," abatido"],["útil"," proveitoso"],["vazio"," vazio"],["zeloso"," cuidadoso"],["abundante","farto"],["escasso","raro"],["expandir","ampliar"],["reduzir","diminuir"],["permitir","autorizar"],["proibir","vetar"],["incluir"," inserir"]
+].map(x=>x.map(s=>s.trim())).filter(x=>!/[疲]/.test(x[0]+x[1]) && !x.some(s=>s.includes(" " )&&s.startsWith(" ")));
+const synonymPool=vocab.map(x=>x[1]);
+vocab.forEach(([word,syn],i)=>{
+  addChoiceQuestion("Português",`Qual palavra tem sentido semelhante a "${word}"?`,syn,synonymPool,i+1301);
+  addChoiceQuestion("Português",`Escolha um sinônimo de "${word}".`,syn,synonymPool,i+1401);
+  addChoiceQuestion("Português",`A palavra "${word}" pode ser substituída, sem mudar o sentido, por:`,syn,synonymPool,i+1501);
+  addChoiceQuestion("Português",`Qual alternativa expressa ideia parecida com "${word}"?`,syn,synonymPool,i+1601);
+  addChoiceQuestion("Português",`Em um texto, qual é um sinônimo adequado para "${word}"?`,syn,synonymPool,i+1701);
+});
+
 let level=1,rats=1,score=0,escapes=0,deck=[],current=null,locked=false,sound=true,audio=null;
 let stats=JSON.parse(localStorage.getItem("ror_stats")||'{"games":0,"correct":0,"answered":0,"escapes":0,"best":0}');
 function save(){localStorage.setItem("ror_stats",JSON.stringify(stats));}
