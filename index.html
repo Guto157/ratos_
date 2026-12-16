@@ -228,6 +228,15 @@ const portuguese=[
 ];
 portuguese.forEach(([q,a,w],i)=>addFixedQuestion("Português",q,a,w,i+3000));
 
+
+ // Remove automaticamente enunciados repetidos antes de iniciar o jogo.
+const seenQuestionTexts=new Set();
+for(let i=bank.length-1;i>=0;i--){
+  const normalized=bank[i][1].trim().toLocaleLowerCase("pt-BR");
+  if(seenQuestionTexts.has(normalized)) bank.splice(i,1);
+  else seenQuestionTexts.add(normalized);
+}
+
 let level=1,rats=1,score=0,escapes=0,deck=[],current=null,locked=false,sound=true,audio=null;
 let stats=JSON.parse(localStorage.getItem("ror_stats")||'{"games":0,"correct":0,"answered":0,"escapes":0,"best":0}');
 function save(){localStorage.setItem("ror_stats",JSON.stringify(stats));}
