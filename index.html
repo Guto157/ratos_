@@ -67,15 +67,49 @@ const bank=[
 ["Conhecimentos gerais","Qual é o menor país do mundo em área?",["Mônaco","Malta","Vaticano","San Marino","Liechtenstein"],2],
 ["Ciências","Qual vitamina é produzida na pele com ajuda da luz solar?",["Vitamina A","Vitamina B12","Vitamina C","Vitamina D","Vitamina K"],3],
 ["Português","Qual destas palavras é um substantivo próprio?",["cidade","Brasil","menino","livro","rio"],1]
+
 ];
+// Banco adicional gerado por regras matemáticas verificáveis.
+// Cada combinação gera uma pergunta única, com uma única resposta correta.
+function addGeneratedQuestion(category, question, answer, step){
+  const correct = String(answer);
+  const offsets = [step, -step, step*2, -step*2, step*3, -step*3, step+1, -(step+1)];
+  const distractors = [];
+  for (const offset of offsets){
+    const value = answer + offset;
+    if (value >= 0 && String(value) !== correct && !distractors.includes(String(value))) distractors.push(String(value));
+    if (distractors.length === 4) break;
+  }
+  if (distractors.length < 4) return;
+  const options = distractors.slice();
+  const correctIndex = (bank.length * 7 + 3) % 5;
+  options.splice(correctIndex, 0, correct);
+  bank.push([category, question, options, correctIndex]);
+}
+for(let i=0;i<300;i++){
+  const a=37+i*7, b=19+i*3;
+  addGeneratedQuestion("Matemática",`Quanto é ${a} + ${b}?`,a+b,Math.max(2,Math.floor((a+b)/12)));
+}
+for(let i=0;i<300;i++){
+  const a=700+i*6, b=31+i*2;
+  addGeneratedQuestion("Matemática",`Quanto é ${a} - ${b}?`,a-b,Math.max(2,Math.floor(a/18)));
+}
+for(let i=0;i<300;i++){
+  const a=11+(i%40), b=13+Math.floor(i/40);
+  addGeneratedQuestion("Matemática",`Quanto é ${a} × ${b}?`,a*b,Math.max(2,Math.floor(a*b/15)));
+}
+for(let i=0;i<300;i++){
+  const divisor=2+(i%25), quotient=17+i;
+  addGeneratedQuestion("Matemática",`Quanto é ${divisor*quotient} ÷ ${divisor}?`,quotient,Math.max(2,Math.floor(quotient/5)));
+}
 let level=1,rats=1,score=0,escapes=0,deck=[],current=null,locked=false,sound=true,audio=null;
 let stats=JSON.parse(localStorage.getItem("ror_stats")||'{"games":0,"correct":0,"answered":0,"escapes":0,"best":0}');
 function save(){localStorage.setItem("ror_stats",JSON.stringify(stats));}
 function tone(freq,dur=.12,type="sine"){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
 function refresh(){ $("bestHome").textContent=stats.best;$("gamesHome").textContent=stats.games;$("winsHome").textContent=(stats.answered?Math.round(stats.correct/stats.answered*100):0)+"%";$("played").textContent=stats.games;$("correctRate").textContent=(stats.answered?Math.round(stats.correct/stats.answered*100):0)+"%";$("escapes").textContent=stats.escapes;$("bestLevel").textContent=stats.best;}
 function show(id){["home","play","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
-function start(){level=1;rats=1;score=0;escapes=0;locked=false;let cat=$("category").value;deck=bank.filter(q=>cat==="Todas"||q[0]===cat).sort(()=>Math.random()-.5);stats.games++;save();refresh();show("play");ask();}
-function ask(){if(!deck.length){deck=bank.slice().sort(()=>Math.random()-.5)}current=deck.pop();locked=false;$("level").textContent=level;$("ratCount").textContent=rats;$("score").textContent=score;$("bar").style.width=Math.min(100,(level-1)*5)+"%";let diff=level<=3?"FÁCIL":level<=7?"MÉDIO":level<=12?"DIFÍCIL":"EXPERT";$("difficulty").textContent=diff+" • "+current[0].toUpperCase();$("question").textContent=current[1];$("feedback").className="hidden";$("rats").textContent="";$("next").classList.add("hidden");let correct=current[3],opts=current[2].map((v,i)=>({v,ok:i===correct})).sort(()=>Math.random()-.5);let wrong=opts.map((o,i)=>!o.ok?i:-1).filter(i=>i>=0);let ratSlots=wrong.slice().sort(()=>Math.random()-.5).slice(0,rats);$("answers").innerHTML="";opts.forEach((o,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector("span:last-child").textContent=o.v;b.addEventListener("click",()=>choose(i,o.ok,ratSlots.includes(i),opts));$("answers").appendChild(b)});}
+function start(){level=1;rats=1;score=0;escapes=0;locked=false;let cat=$("category").value;deck=bank.filter(q=>cat==="Todas"||q[0]===cat);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}stats.games++;save();refresh();show("play");ask();}
+function ask(){if(!deck.length){end(true);return}current=deck.pop();locked=false;$("level").textContent=level;$("ratCount").textContent=rats;$("score").textContent=score;$("bar").style.width=Math.min(100,(level-1)*5)+"%";let diff=level<=3?"FÁCIL":level<=7?"MÉDIO":level<=12?"DIFÍCIL":"EXPERT";$("difficulty").textContent=diff+" • "+current[0].toUpperCase();$("question").textContent=current[1];$("feedback").className="hidden";$("rats").textContent="";$("next").classList.add("hidden");let correct=current[3],opts=current[2].map((v,i)=>({v,ok:i===correct})).sort(()=>Math.random()-.5);let wrong=opts.map((o,i)=>!o.ok?i:-1).filter(i=>i>=0);let ratSlots=wrong.slice().sort(()=>Math.random()-.5).slice(0,rats);$("answers").innerHTML="";opts.forEach((o,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector("span:last-child").textContent=o.v;b.addEventListener("click",()=>choose(i,o.ok,ratSlots.includes(i),opts));$("answers").appendChild(b)});}
 function choose(i,ok,hasRat,opts){if(locked)return;locked=true;stats.answered++;let buttons=[...$("answers").children];buttons.forEach(b=>b.disabled=true);let fb=$("feedback");fb.classList.remove("hidden");if(ok){stats.correct++;level++;score+=rats*10+10;fb.className="feedback good";fb.textContent="Resposta certa! Você avançou de nível.";buttons[i].classList.add("correct");tone(660,.12);setTimeout(()=>tone(880,.16),100);$("next").classList.remove("hidden");}else{buttons[i].classList.add("wrong");if(hasRat){fb.className="feedback bad";fb.textContent="Você encontrou um rato! A partida acabou."; $("rats").innerHTML='<span class="rat">🐭</span>'.repeat(rats);tone(130,.35,"sawtooth");end(false);}else{escapes++;stats.escapes++;rats=Math.min(4,rats+1);fb.className="feedback good";fb.textContent="Você escapou do rato! Mas ele chamou reforços. Agora são "+rats+" ratos.";tone(420,.13);$("rats").innerHTML='<span class="rat">🐭</span>'.repeat(rats-1);$("next").classList.remove("hidden");}}stats.best=Math.max(stats.best,level-1);save();refresh();$("ratCount").textContent=rats;$("score").textContent=score;}
 function end(won){show("end");$("endIcon").textContent=won?"🏆":"🐭";$("endTitle").textContent=won?"Você venceu!":"Fim de partida";$("endText").textContent=won?"Você completou o desafio!":"Você chegou ao nível "+level+". Tente superar seu recorde."; $("endLevel").textContent=level-1;$("endScore").textContent=score;$("endEscapes").textContent=escapes;}
 $("start").onclick=start;$("next").onclick=()=>{if(locked){ask()}};$("again").onclick=start;$("homeBtn").onclick=()=>{show("home");refresh()};$("quit").onclick=()=>end(false);$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 Som ligado":"🔇 Som desligado";if(sound)tone(550)};refresh();
