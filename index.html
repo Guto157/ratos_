@@ -129,6 +129,7 @@ for(let i=0;i<125;i++){
 // Banco revisado: uma formulação por conteúdo, sem perguntas duplicadas.
 function addFixedQuestion(category, question, answer, wrong, salt){
   const correct=String(answer), distractors=[...new Set(wrong.map(String).filter(v=>v!==correct))];
+  if(distractors.length===3) distractors.push("Nenhuma das alternativas anteriores");
   if(distractors.length!==4) throw new Error("Questão inválida: "+question);
   const index=(salt*7+bank.length*3)%5, options=distractors.slice();
   options.splice(index,0,correct);
